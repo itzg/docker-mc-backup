@@ -46,26 +46,5 @@ jobs:
           push: true
           tags: localhost:5000/itzg/mc-backup:latest
 
-      - name: Test simple backup and exclusion scenario with tar
-        env:
-          EXTRACT_DIR: /tmp/extract
-          INITIAL_DELAY: 5s
-          PRUNE_BACKUPS_DAYS: 3
-        run: ./tests/test.simple.tar.sh
-
-      - name: Test tar prune count with latest link
-        run: ./tests/test.prune-count.tar.sh
-
-      - name: Test restic handling
-        env:
-          RESTIC_REPOSITORY: /tmp/dest
-          INITIAL_DELAY: 0s
-          RESTIC_PASSWORD: 1234
-        run: ./tests/test.simple.restic.sh
-
-      - name: Test restic rclone handling
-        env:
-          RESTIC_REPOSITORY: rclone:/tmp/dest
-          INITIAL_DELAY: 0s
-          RESTIC_PASSWORD: 1234
-        run: ./tests/test.simple.restic.sh
+      - name: Run all backup integration tests
+        run: ./tests/test.sh
