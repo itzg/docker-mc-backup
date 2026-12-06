@@ -56,6 +56,9 @@ jobs:
       - name: Test tar prune count with latest link
         run: ./tests/test.prune-count.tar.sh
 
+      - name: Test restic prune days
+        run: ./tests/test.prune-days.restic.sh
+
       - name: Test restic handling
         env:
           RESTIC_REPOSITORY: /tmp/dest
