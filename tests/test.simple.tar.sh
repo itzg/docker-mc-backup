@@ -17,6 +17,7 @@ trap 'sudo rm -rf "${TMP_DIR}"' EXIT
 : "${EXCLUDES:='*.jar,exclude_dir'}"
 : "${RCON_PATH:=/usr/bin/rcon-cli}"
 : "${PRUNE_BACKUPS_DAYS:=3}"
+: "${EXTRACT_DIR:=/tmp/extract}"
 
 export LOCAL_SRC_DIR="${TMP_DIR}/${SRC_DIR}"
 export LOCAL_DEST_DIR="${TMP_DIR}/${DEST_DIR}"
