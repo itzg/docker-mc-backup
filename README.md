@@ -23,7 +23,7 @@ Provides a side-car container to back up [itzg/minecraft-server](https://github.
 - `CRON_BACKUP_UID`: Can be set to user id to run cron schedule as non-root.
 - `PRUNE_BACKUPS_DAYS`=7
 - `PRUNE_BACKUPS_COUNT`= -disabled unless set (only works with tar/rsync)
-- `PRUNE_RESTIC_RETENTION`=--keep-within 7d
+- `PRUNE_RESTIC_RETENTION`=--keep-within `PRUNE_BACKUPS_DAYS`d
 - `RCON_HOST`=localhost
 - `RCON_PORT`=25575
 - `RCON_PASSWORD`=minecraft
