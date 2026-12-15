@@ -8,14 +8,14 @@ ARG TARGETVARIANT
 RUN mkdir -p /opt
 
 # renovate: datasource=github-releases packageName=itzg/rcon-cli
-ARG RCON_CLI_VERSION=1.9.0
+ARG RCON_CLI_VERSION=1.10.0
 ADD https://github.com/itzg/rcon-cli/releases/download/${RCON_CLI_VERSION}/rcon-cli_${RCON_CLI_VERSION}_linux_${TARGETARCH}${TARGETVARIANT}.tar.gz /tmp/rcon-cli.tar.gz
 
 RUN tar x -f /tmp/rcon-cli.tar.gz -C /opt/ && \
     chmod +x /opt/rcon-cli
 
 # renovate: datasource=github-releases packageName=itzg/mc-monitor
-ARG MC_MONITOR_VERSION=1.21.1
+ARG MC_MONITOR_VERSION=1.22.0
 ADD https://github.com/itzg/mc-monitor/releases/download/${MC_MONITOR_VERSION}/mc-monitor_${MC_MONITOR_VERSION}_linux_${TARGETARCH}${TARGETVARIANT}.tar.gz /tmp/mc-monitor.tar.gz
 
 RUN tar x -f /tmp/mc-monitor.tar.gz -C /opt/ && \
@@ -32,7 +32,7 @@ RUN bunzip2 /tmp/restic.bz2 && \
     chmod +x /opt/restic
 
 # renovate: datasource=github-releases packageName=itzg/entrypoint-demoter
-ARG DEMOTER_VERSION=0.5.4
+ARG DEMOTER_VERSION=0.5.5
 ADD https://github.com/itzg/entrypoint-demoter/releases/download/v${DEMOTER_VERSION}/entrypoint-demoter_${DEMOTER_VERSION}_Linux_${TARGETARCH}${TARGETVARIANT}.tar.gz /tmp/entrypoint-demoter.tar.gz
 
 RUN tar x -f /tmp/entrypoint-demoter.tar.gz -C /opt/ && \
