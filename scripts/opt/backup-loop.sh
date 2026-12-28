@@ -278,7 +278,12 @@ tar() {
   readarray -td, includes_patterns < <(printf '%s' "${INCLUDES:-.}")
 
   _find_old_backups() {
-    find "${DEST_DIR}" -maxdepth 1 -name "*.${backup_extension}" -mmin "+$prune_backups_minutes" "${@}"
+    # Skip the newest backup, since it is the last good one when new backups keep failing
+    find "${DEST_DIR}" -maxdepth 1 -type f -name "*.${backup_extension}" -exec ls -1Nt {} \+ | \
+    tail -n +2 | \
+    while IFS= read -r file; do
+      find "${file}" -maxdepth 0 -mmin "+$prune_backups_minutes" "${@}"
+    done
   }
 
   _find_extra_backups() {
@@ -389,7 +394,12 @@ tar() {
 # shellcheck disable=SC2317
 rsync() {
   _find_old_backups() {
-    find "${DEST_DIR}" -maxdepth 1 -type d -mtime "+${PRUNE_BACKUPS_DAYS}" "${@}"
+    # Skip the newest backup, see tar
+    find "${DEST_DIR}" -mindepth 1 -maxdepth 1 -type d -exec ls -1Ntd {} \+ | \
+    tail -n +2 | \
+    while IFS= read -r dir; do
+      find "${dir}" -maxdepth 0 -mtime "+${PRUNE_BACKUPS_DAYS}" "${@}"
+    done
   }
 
   _find_extra_backups() {
@@ -419,18 +429,20 @@ rsync() {
       link_dest=()
     else
       log INFO "Searching for latest backup to link with"
-      link_dest=("--link-dest" $(ls -td "${DEST_DIR}/$(resolve_backup_name)-"*|head -1))
+      link_dest=("--link-dest" "$(ls -td "${DEST_DIR}/$(resolve_backup_name)-"*|head -1)")
     fi
     log INFO "Backing up content in ${SRC_DIR} to ${outFile}"
-    mkdir -p $outFile
+    mkdir -p "$outFile"
     exitCode=0
     command rsync -a "${link_dest[@]}" "${excludes[@]}" "${SRC_DIR}/" "${outFile}/" 2>&1 | tee "$1" || exitCode=$?
-    if [[ $exitCode -eq 0 ]]; then
-      touch "${outFile}"
-      true
-    elif [[ $exitCode -eq 1 ]]; then
-      log WARN "Dat files changed as we read it"
+    if [[ $exitCode -ne 0 && $exitCode -ne 23 && $exitCode -ne 24 ]]; then
+      # An incomplete backup must not count as the newest one when pruning.
+      # After 23 and 24 (some files not copied, files vanished) the rest is usable.
+      log ERROR "Removing incomplete backup ${outFile}"
+      rm -rf "${outFile}"
+      return $exitCode
     fi
+    touch "${outFile}"
     if [ "${LINK_LATEST^^}" == "TRUE" ]; then
       ln -sfT "$(resolve_backup_name)-${ts}" "${DEST_DIR}/latest"
     fi
@@ -589,7 +601,8 @@ rclone() {
   readarray -td, includes_patterns < <(printf '%s' "${INCLUDES:-.}")
 
   _find_old_backups() {
-    command rclone lsf --format "tp" "${RCLONE_REMOTE}:${RCLONE_DEST_DIR}" | grep $(resolve_backup_name) | awk \
+    # sort | sed skips the newest backup, see tar
+    command rclone lsf --format "tp" "${RCLONE_REMOTE}:${RCLONE_DEST_DIR}" | grep $(resolve_backup_name) | sort | sed '$d' | awk \
             -v PRUNE_DATE="$(date '+%Y-%m-%d %H:%M:%S' --date="${PRUNE_BACKUPS_DAYS} days ago")" \
             -v DESTINATION="${RCLONE_DEST_DIR%/}" \
             'BEGIN { FS=";" } $1 < PRUNE_DATE { printf "%s/%s\n", DESTINATION, $2 }'

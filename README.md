@@ -41,7 +41,7 @@ Provides a side-car container to back up [itzg/minecraft-server](https://github.
 - `PRE_SAVE_ALL_SCRIPT`, `PRE_BACKUP_SCRIPT`, `PRE_SAVE_ON_SCRIPT`, `POST_BACKUP_SCRIPT`, `*_SCRIPT_FILE`: See [Backup scripts](#backup-scripts)
 - `SKIP_LOCKING` (true for restic, false for others): skips locking the `$DEST_DIR`, which prevents concurrent backup operations, such as scheduled and "now" executions
 
-If `PRUNE_BACKUPS_DAYS` is set to a positive number, it'll delete old `.tgz` backup files from `DEST_DIR`. By default deletes backups older than a week.
+If `PRUNE_BACKUPS_DAYS` is set to a positive number, it'll delete old `.tgz` backup files from `DEST_DIR`. By default deletes backups older than a week. The newest backup is always kept, even when new ones keep failing.
 
 If `BACKUP_INTERVAL` is set to 0 or smaller, script will run once and exit.
 
