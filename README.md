@@ -282,6 +282,25 @@ volumes:
 
 ```
 
+### Heartbeat monitoring
+
+To get an alert when backups fail or stop running altogether (the backup container stopped, the host is down, a script hangs), ping a heartbeat ("dead man's switch") service from the backup scripts. `curl` is included in the image. Ping `/start` before the backup and the backup's exit code after it, since `POST_BACKUP_SCRIPT` receives it as the first argument:
+
+```yaml
+  backups:
+    image: itzg/mc-backup
+    environment:
+      BACKUP_INTERVAL: "2h"
+      RCON_HOST: mc
+      PING_URL: https://hc-ping.com/your-uuid
+      PRE_BACKUP_SCRIPT: |
+        curl -fsS -m 10 --retry 3 "$$PING_URL/start" > /dev/null || true
+      POST_BACKUP_SCRIPT: |
+        curl -fsS -m 10 --retry 3 "$$PING_URL/$$1" > /dev/null || true
+```
+
+Keep the `|| true`: the backup loop runs with `set -e`, so a failed ping would otherwise stop the backups. Set the check's period to `BACKUP_INTERVAL` plus some grace time. With `PAUSE_IF_NO_PLAYERS`, backups pause while nobody is online, so use a longer period or expect alerts during quiet times. Any service with Healthchecks-style ping URLs (`/start`, `/<exit code>`) works, such as [Healthchecks.io](https://healthchecks.io/) (also self-hostable) or [Heartbell](https://heartbell.dev/?ref=mc-backup-docs).
+
 ## Example
 
 ### Kubernetes
