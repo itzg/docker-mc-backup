@@ -270,7 +270,7 @@ load_rcon_password() {
 # init() -> called before entering loop. Verify arguments, prepare for operations etc.
 # backup() -> create backup. It's guaranteed that all data is already flushed to disk.
 #   Passed a path to a log file that the backup tool's stdout and stderr should be written to.
-# prune() -> prune old backups. PRUNE_BACKUPS_DAYS is guaranteed to be positive.
+# prune() -> prune old backups. Called when PRUNE_BACKUPS_DAYS is positive or PRUNE_BACKUPS_COUNT is set.
 
 
 # shellcheck disable=SC2317
@@ -669,6 +669,12 @@ rclone() {
     return $exitCode
   }
   prune() {
+    # Also gets called when only PRUNE_BACKUPS_COUNT is set. With 0 days every
+    # earlier backup would count as an old one, and often the new one as well.
+    if ! (( PRUNE_BACKUPS_DAYS > 0 )); then
+      return 0
+    fi
+
     if [ -n "$(_find_old_backups)" ]; then
       log INFO "Pruning backup files older than ${PRUNE_BACKUPS_DAYS} days"
       _find_old_backups | tee \
